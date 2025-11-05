@@ -19,20 +19,20 @@
         }
         
       #titleScreen h1 {
-          font-size: 5vw; /* 画面幅に応じて調整 */
+          font-size: 5vw;
           margin-bottom: 20px;
-          color: yellow; /* [修正] この行を追加 */
+          color: yellow;
       }
 
       #timerDisplay {
-        position: fixed; /* 画面に固定 */
+        position: fixed;
         top: 10px;
         left: 10px;
         color: white;
         font-size: 24px;
-        z-index: 100; /* キャンバスより手前に表示 */
-        display: none; /* JSで表示するまで隠す */
-        font-family: monospace; /* 時間表示に適したフォント */
+        z-index: 100; 
+        display: none; 
+        font-family: monospace; 
       }
 
         #titleScreen {
@@ -41,13 +41,10 @@
             left: 0;
             width: 100%;
             height: 100%;
-            /* p5.jsの背景色と合わせる */
             background-color: rgb(20, 20, 30); 
             color: white;
-            /* タイマー(100)より下、キャンバスより上 */
             z-index: 90; 
-            
-            /* テキストを中央揃えにするおまじない */
+
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -56,32 +53,32 @@
             font-family: sans-serif;
         }
         #titleScreen h1 {
-            font-size: 5vw; /* 画面幅に応じて調整 */
+            font-size: 5vw;
             margin-bottom: 20px;
         }
         #titleScreen p {
-            font-size: 3vw; /* 画面幅に応じて調整 */
+            font-size: 3vw;
             line-height: 1.5;
             color: #ccc;
         }
         #titleScreen .start-instruction {
-            font-size: 2vw; /* 画面幅に応じて調整 */
+            font-size: 2vw;
             color: #aaa;
-            position: absolute; /* 下に固定 */
-            bottom: 120px; /* スタートボタンの上あたり */
+            position: absolute; 
+            bottom: 120px; 
         }
         #titleScreen #connect {
-            position: absolute; /* 位置を固定 */
-            bottom: 80px; /* 下から80pxの位置に */
+            position: absolute;
+            bottom: 80px; 
             left: 50%;
-             transform: translateX(-50%); /* 水平中央揃え */
+             transform: translateX(-50%); 
              padding: 10px 20px;
             font-size: 24px;
             cursor: pointer;
         }
          #titleScreen .id-display {
-           position: absolute; /* 位置を固定 */
-            bottom: 40px; /* ボタンのさらに下へ */
+           position: absolute; 
+            bottom: 40px; 
             left: 50%;
             transform: translateX(-50%);
             color: #aaa;
@@ -112,8 +109,8 @@
       let socket = io.connect();
 
       let btn = document.querySelector("#connect");
-      let b = 0; // beta (前後の傾き)
-      let g = 0; // gamma (左右の傾き)
+      let b = 0;
+      let g = 0;
 
       let myid = sessionStorage.getItem('clientId');
       if (!myid) {
@@ -121,81 +118,61 @@
         sessionStorage.setItem('clientId', myid);
        }
 
-      // ページ読み込み時にIDを表示し、コンソールにも出す
       document.querySelector("#myid").innerHTML = myid;
       console.log("あなたのID: ", myid);
 
-      // ボタンクリックでルームに参加
       btn.addEventListener("click", function () {
         socket.emit("join", "game");
         document.getElementById("titleScreen").style.display = 'none';
         
-        startTime = millis(); // ゲーム開始時間を記録
-        timerElement.style.display = 'block'; // タイマーを表示
+        startTime = millis(); 
+        timerElement.style.display = 'block'; 
       });
    
-      // センサー情報を受信
       socket.on("sensor", function (data) {
-        // gとbにセンサー値を代入
         g = parseFloat(data.g);
         b = parseFloat(data.b);
-        // console.log(data); // デバッグ時はこちらを有効に
+
       });
 
-      // ----------------------------------------
-      // p5.js ゲームロジック
-      // ----------------------------------------
 
-      // ボールオブジェクトの定義
       let ball_Red = {
-        x: -200, // 初期位置X
-        y: -100,    // 初期位置Y
-        initialX: -200, // [追加] リスポーン用
-        initialY: -100, // [追加] リスポーン用
+        x: -200, 
+        y: -100,  
+        initialX: -200, 
+        initialY: -100, 
         r: 20,
-        speed: 0.3, // よく転がる
-        z_offset: 0, // 高さ計算用
-        material: [255, 0, 0] ,// 色 (赤)
+        speed: 0.3, 
+        z_offset: 0, 
+        material: [255, 0, 0] ,
         lastPenaltyTime: 0
       };
 
       let ball_Blue = {
-        x: 200,  // 初期位置X
-        y: 100,     // 初期位置Y
-        initialX: 200, // [追加] リスポーン用
-        initialY: 100, // [追加] リスポーン用
-        r: 30,    // 少し大きい（重い）
-        speed: 0.13, // 転がりにくい
-        z_offset: 0, // 高さ計算用
-        material: [0, 100, 255] ,// 色 (青)
+        x: 200, 
+        y: 100,   
+        initialX: 200, 
+        initialY: 100, 
+        r: 30, 
+        speed: 0.13, 
+        z_offset: 0, 
+        material: [0, 100, 255] ,
         lastPenaltyTime: 0
       };
 
-    /**
-     * 障害物（壁）のデータ
-     * x, y: 中心座標
-     * w: 幅, h: 奥行き, d: 高さ
-     */
     let obstacles = [
         { x: 0, y: 150, w: 300, h: 30, d: 50, color: [150, 150, 150] },
         { x: 0, y: -150, w: 300, h: 30, d: 50, color: [150, 150, 150] }
     ];
 
-    /**
-     * 落とし穴のデータ
-     * x, y: 中心座標
-     * radius: 半径
-     */
     let pitfalls = [
         { x: 150, y: 0, radius: 30 },
         { x: -150, y: 0, radius: 30 }
     ];
 
-      // ゴールオブジェクトの定義
       let goal_Red = { x: 300, y: 300, radius: 30, color: [255, 0, 0] };
       let goal_Blue = { x: -300, y: -300, radius: 40, color: [0, 100, 255] };
 
-      // ゲーム状態
       let redCleared = false;
       let blueCleared = false;
       let gameFinished = false;
@@ -204,61 +181,59 @@
       let penaltyTime = 0;
       let timerElement;
 
-      // ステージの広さ (壁判定用)
+
       const stageSize = 800;
       const stageHalf = stageSize / 2;
 
 
       function setup() {
-         createCanvas(1500, 1500, WEBGL); // 画面いっぱいに
-         camera(0, 400, 693, 0, 0, 0, 0, 1, 0); // ボードに対して約60度になるように調整
+         createCanvas(1500, 1500, WEBGL); 
+         camera(0, 400, 693, 0, 0, 0, 0, 1, 0); 
          noStroke();
          timerElement = document.getElementById("timerDisplay");
        }
 
        function draw() {
-        // ゲーム終了時は何もしない
+
         if (gameFinished) {
-          if (timerElement) { // 念のため存在確認
+          if (timerElement) { 
                 timerElement.style.display = 'none';
           }
           return;
         }
 
         if (!startTime) {
-            background(20, 20, 30); // スタート待ちの背景
+            background(20, 20, 30);
             return;
         }
 
         background(20, 20, 30);
-        orbitControl(); // マウスでの視点操作 (デバッグ用に便利)
-        // ライティング
+        orbitControl(); 
+
         ambientLight(80, 80, 80);
         directionalLight(200, 200, 200, -0.5, -1, -0.5);
         pointLight(100, 100, 255, 0, 0, 800);
 
-        // --- 板とゴールの描画 (傾きを適用) ---
-        push(); // 傾きの世界
-        rotateX((-PI * b) / 180); // スマホの前後傾き
-        rotateY((PI * g) / 180); // スマホの左右傾き
 
-         // 1. 板の描画
+        push(); 
+        rotateX((-PI * b) / 180); 
+        rotateY((PI * g) / 180); 
+
         push();
-        translate(0, 0, -50); // 板の中心のZ座標
-        fill(100, 120, 100); // 板の色 (少し緑がかったグレー)
-        box(stageSize, stageSize, 30); // 800x800, 厚さ30
+        translate(0, 0, -50); 
+        fill(100, 120, 100); 
+        box(stageSize, stageSize, 30); 
         pop();
 
-        // 2. ゴールの描画 (板の表面に合わせる)
+
         drawGoals();
 
         drawObstacles();
         drawPitfalls();
 
-        pop(); // 傾きの世界ここまで
+        pop();
 
-        // --- ボールの更新と描画 (傾きは計算で反映) ---
-        // まだクリアしていないボールだけ動かす
+
         if (!redCleared) {
           updateBall(ball_Red);
         }
@@ -269,47 +244,42 @@
         let elapsedTime = ((millis() - startTime) + penaltyTime) / 1000.0; // ペナルティを加算
         timerElement.innerHTML = `Time: ${elapsedTime.toFixed(2)}`;
         
-        // --- クリア判定 ---
+
         checkClear();
       }
 
-      /**
-       * ボールの更新・描画を行うヘルパー関数
-       */
+
       function updateBall(ball) {
         push();
         
-        // 1. 座標の更新 ...
+
         ball.x = ball.x + ball.speed * g;
         ball.y = ball.y + ball.speed * b;
 
-        // 2. 障害物との当たり判定（めり込まないように押し戻す）
+
         checkObstacleCollision(ball);
 
-        // 3. 落とし穴判定
         if (checkPitfallCollision(ball)) {
             respawnBall(ball);
-            pop(); // リスポーンしたら描画処理の前に抜ける
+            pop(); 
             return; 
         }
 
-         // 4. ステージ外への落下判定 (stageHalf = 400)
         if (ball.x > stageHalf || ball.y > stageHalf || ball.x < -stageHalf || ball.y < -stageHalf) {
             addPenalty(ball);
             respawnBall(ball);
-            pop(); // リスポーンしたら描画処理の前に抜ける
+            pop(); 
             return;
          }
 
-        // 3. 高さを計算 (板の傾きに合わせる)
-        // 既存のコードのロジックを流用
+
         ball.z_offset = -ball.x * sin((PI * g) / 180) - ball.y * sin((PI * b) / 180);
-        // Z座標 = ボールの半径 + 板の表面(-35)
+
         translate(ball.x, ball.y, ball.z_offset + ball.r - 35); 
 
-        // 4. ボールの色と描画
+
         specularMaterial(ball.material[0], ball.material[1], ball.material[2]);
-        shininess(50); // 光沢
+        shininess(50);
         sphere(ball.r);
 
         pop();
@@ -320,45 +290,40 @@
         ball.x = ball.initialX;
         ball.y = ball.initialY;
       }
-      /**
-       * ゴールの描画 (板の傾きの中で呼び出す)
-       */
-      function drawGoals() {
-        let goalZ = -34; // 板の表面 ( -50 + 30/2 = -35 よりも少し上)
 
-        // 赤のゴール
+      function drawGoals() {
+        let goalZ = -34; 
+
         push();
         translate(goal_Red.x, goal_Red.y, goalZ);
-        fill(goal_Red.color[0], goal_Red.color[1], goal_Red.color[2], 180); // 半透明
-        cylinder(goal_Red.radius, 10); // 円柱でゴールエリアを表現
+        fill(goal_Red.color[0], goal_Red.color[1], goal_Red.color[2], 180); 
+        cylinder(goal_Red.radius, 10); 
         pop();
 
-        // 青のゴール
+
         push();
         translate(goal_Blue.x, goal_Blue.y, goalZ);
-        fill(goal_Blue.color[0], goal_Blue.color[1], goal_Blue.color[2], 180); // 半透明
+        fill(goal_Blue.color[0], goal_Blue.color[1], goal_Blue.color[2], 180); 
         cylinder(goal_Blue.radius, 10);
         pop();
       }
 
       function drawObstacles() {
-        let obstacleZ = -35 + 25; // 板の表面(-35) + 壁の高さの半分(50/2)
+        let obstacleZ = -35 + 25;
         
         for (let obs of obstacles) {
             push();
             translate(obs.x, obs.y, obstacleZ);
             fill(obs.color[0], obs.color[1], obs.color[2]);
-            box(obs.w, obs.h, obs.d); // 幅, 奥行き, 高さ
+            box(obs.w, obs.h, obs.d); 
             pop();
         }
     }
 
-    /**
-     * 落とし穴の描画
-     */
+
     function drawPitfalls() {
-        let pitZ = -34; // 板の表面 (ゴールと同じ高さ)
-        const holeColor = color(20, 20, 30); // 背景色と同じ
+        let pitZ = -34; 
+        const holeColor = color(20, 20, 30); 
 
         for (let pit of pitfalls) {
             push();
@@ -369,14 +334,10 @@
         }
     }
 
-    /**
-     * 落とし穴の当たり判定
-     * @return {boolean} 落ちた場合は true
-     */
+
     function checkPitfallCollision(ball) {
         for (let pit of pitfalls) {
             let d = dist(ball.x, ball.y, pit.x, pit.y);
-            // ボールの中心が穴の半径内に入ったら落下
             if (d < pit.radius) {
                 console.log("Fell into a pit!");
                 addPenalty(ball);
@@ -386,83 +347,62 @@
         return false;
     }
 
-    /**
-     * 障害物（壁）の当たり判定（AABB）
-     * 衝突したらボールの位置を押し戻す
-     */
     function checkObstacleCollision(ball) {
         for (let obs of obstacles) {
-            // ボールと障害物の各辺の距離を計算
+
             let halfW = obs.w / 2;
             let halfH = obs.h / 2;
-            
-            // X軸方向の判定
+
             if (ball.x + ball.r > obs.x - halfW && ball.x - ball.r < obs.x + halfW &&
                 ball.y > obs.y - halfH && ball.y < obs.y + halfH) {
-                
-                // 右から衝突
+
                 if (ball.x < obs.x) {
                     ball.x = obs.x - halfW - ball.r;
                 } 
-                // 左から衝突
                 else {
                     ball.x = obs.x + halfW + ball.r;
                 }
             }
 
-            // Y軸方向の判定
             if (ball.y + ball.r > obs.y - halfH && ball.y - ball.r < obs.y + halfH &&
                 ball.x > obs.x - halfW && ball.x < obs.x + halfW) {
                 
-                // 下から衝突
+
                 if (ball.y < obs.y) {
                     ball.y = obs.y - halfH - ball.r;
-                } 
-                // 上から衝突
-                else {
+                }else {
                     ball.y = obs.y + halfH + ball.r;
                 }
             }
-            // (簡易的な判定です。角に同時に当たると抜ける場合があります)
+
         }
     }
 
       
 
-       /**
-        * クリア画面の表示 (WEBGL上でテキストを描画)
-        */
-       
-
        function addPenalty(ball) {
         let currentTime = millis();
-        // 最後にペナルティを受けてから1秒以上経過していたら
+
         if (currentTime - ball.lastPenaltyTime > 1000) { 
             console.log("Penalty! +5 seconds");
-            penaltyTime += 5000; // 5秒（5000ミリ秒）加算
-            ball.lastPenaltyTime = currentTime; // 最終ペナルティ時刻を更新
+            penaltyTime += 5000; 
+            ball.lastPenaltyTime = currentTime; 
         }
     }
 
 
-       /**
-       * クリア判定
-       */
        function checkClear() {
-        if (gameFinished) return; // 既に終わっていたら何もしない
+        if (gameFinished) return; 
 
-        // 1. 赤ボールの判定
         if (!redCleared) {
           let dRed = dist(ball_Red.x, ball_Red.y, goal_Red.x, goal_Red.y);
-          // ゴールの半径からボールの半径を引いた値より内側に入ったらクリア
           if (dRed < goal_Red.radius) { 
             redCleared = true;
             console.log("RED CLEAR!");
-            // (ここにクリア音などを追加しても良い)
           }
         }
 
-        // 2. 青ボールの判定
+  
         if (!blueCleared) {
           let dBlue = dist(ball_Blue.x, ball_Blue.y, goal_Blue.x, goal_Blue.y);
           if (dBlue < goal_Blue.radius) {
@@ -471,51 +411,49 @@
           }
         }
 
-        // 3. 両方クリアしたらゲーム終了
+
         if (redCleared && blueCleared) {
           gameFinished = true;
           clearTime = ((millis() - startTime) + penaltyTime) / 1000.0;
           console.log(`ALL CLEAR! Time: ${clearTime} s`);
 
-          // --- HTMLのtitleScreenをクリア画面として再利用 ---
+
            let titleElement = document.getElementById("titleScreen");
 
-           // 既存のテキスト（"Tilt Maze 3D"など）を削除
+
            titleElement.innerHTML = ""; 
        
-           // 「終了！」の文字を作成 (h1タグ)
+
            let h1 = document.createElement("h1");
           h1.innerText = "終了！";
            h1.style.color = "red";
-          h1.style.fontSize = "10vw"; // 大きく
+          h1.style.fontSize = "10vw";
            titleElement.appendChild(h1);
 
-          // タイム表示を作成 (pタグ)
+
           let p = document.createElement("p");
           p.innerText = `Time: ${clearTime.toFixed(2)} s`;
-          p.style.fontSize = "7vw"; // 大きく
+          p.style.fontSize = "7vw"; 
           p.style.color = "white";
           titleElement.appendChild(p);
 
-           // --- リスタートボタンを作成 [ここが今回の依頼] ---
            let retryButton = document.createElement("button");
           retryButton.innerText = "リスタート";
-      
-           // スタートボタンのスタイルを参考に適用
+ 
            retryButton.style.padding = "10px 20px";
            retryButton.style.fontSize = "24px";
           retryButton.style.cursor = "pointer";
-          retryButton.style.marginTop = "40px"; // タイム表示との間隔
+          retryButton.style.marginTop = "40px"; 
 
-          // リスタート処理（ページをリロード）
+ 
            retryButton.addEventListener("click", function() {
               location.reload();
           });
 
            titleElement.appendChild(retryButton);
-          // --- [リスタートボタン追加ここまで] ---
 
-          // titleScreenを再表示
+
+      
            titleElement.style.display = 'flex';
 
         }
